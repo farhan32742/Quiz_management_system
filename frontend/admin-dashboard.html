@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Quiz Master</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #4B0082;
+      --secondary-color: #5a2d91;
+      --accent-color: #16A085;
+      --text-light: #ecf0f1;
+      --text-dark: #2c3e50;
+      --bg-light: #F4F7FC;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: var(--primary-color);
+    }
+
+    .navbar-brand, .navbar-nav .nav-link, .navbar-text {
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    .sidebar {
+      min-height: 100vh;
+      background-color: var(--secondary-color);
+      color: var(--text-light);
+      padding-top: 1rem;
+    }
+
+    .sidebar .nav-link {
+      color: var(--text-light);
+      font-weight: 500;
+      border-radius: 8px;
+      margin: 4px 0;
+    }
+
+    .sidebar .nav-link.active, 
+    .sidebar .nav-link:hover {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+
+    .dashboard-card {
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+    }
+
+    .modal-header {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    /* Toast notification styles */
+    .alert-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1050;
+      min-width: 300px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">
+        <i class="fas fa-graduation-cap me-2"></i> Quiz Master
+      </a>
+      <div class="ms-auto d-flex align-items-center">
+        <span class="navbar-text me-3">Welcome, <strong id="userName">Admin</strong></span>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">
+          <i class="fas fa-sign-out-alt me-1"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 sidebar d-md-block">
+        <ul class="nav flex-column">
+          <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="event.preventDefault(); showSection('users')"><i class="fas fa-users me-2"></i> User Management</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="event.preventDefault(); showSection('students')"><i class="fas fa-user-graduate me-2"></i> Students</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('teachers')"><i class="fas fa-chalkboard-teacher me-2"></i> Teacher Approvals</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('teacher-assignments')"><i class="fas fa-user-plus me-2"></i> Teacher Assignments</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin-settings.html#exams"><i class="fas fa-book me-2"></i> All Exams</a></li>
+          <li class="nav-item"><a class="nav-link" href="my-exams.html"><i class="fas fa-list me-2"></i> My Exams</a></li>
+          <li class="nav-item"><a class="nav-link" href="question-bank.html"><i class="fas fa-database me-2"></i> Question Bank</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('grading')"><i class="fas fa-edit me-2"></i> Grading</a></li>
+          <!-- Removed Classes & Sections nav item as requested -->
+          <!-- <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('classes')"><i class="fas fa-school me-2"></i> Classes & Sections</a></li> -->
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('reports')"><i class="fas fa-chart-bar me-2"></i> Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('settings')"><i class="fas fa-cog me-2"></i> Settings</a></li>
+        </ul>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">Admin Dashboard</h2>
+            <span class="badge bg-danger fs-6"><i class="fas fa-shield-alt me-1"></i> Administrator</span>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-3">
+              <div class="card dashboard-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted">Total Users</h6>
+                    <h3 id="totalUsersCount">0</h3>
+                  </div>
+                  <i class="fas fa-users fa-2x text-primary"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card dashboard-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted">Pending Approvals</h6>
+                    <h3 id="pendingApprovalsCount">0</h3>
+                  </div>
+                  <i class="fas fa-clock fa-2x text-warning"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card dashboard-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted">Active Exams</h6>
+                    <h3 id="activeExamsCount">0</h3>
+                  </div>
+                  <i class="fas fa-play-circle fa-2x text-success"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card dashboard-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="text-muted">Total Classes</h6>
+                    <h3 id="totalClassesCount">0</h3>
+                  </div>
+                  <i class="fas fa-school fa-2x text-info"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Overview -->
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card dashboard-card">
+                <div class="card-header">System Overview</div>
+                <div class="card-body row">
+                  <div class="col-6"><small class="text-muted">Students</small><h4 id="studentsCount">0</h4></div>
+                  <div class="col-6"><small class="text-muted">Teachers</small><h4 id="teachersCount">0</h4></div>
+                  <div class="col-6"><small class="text-muted">Admins</small><h4 id="adminsCount">0</h4></div>
+                  <div class="col-6"><small class="text-muted">Total Exams</small><h4 id="totalExamsCount">0</h4></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card dashboard-card">
+                <div class="card-header">Quick Actions</div>
+                <div class="card-body d-grid gap-2">
+                  <button class="btn btn-primary" onclick="showSection('teachers')"><i class="fas fa-check-circle me-1"></i> Review Approvals</button>
+                  <button class="btn btn-outline-primary" onclick="showSection('users')"><i class="fas fa-users me-1"></i> User Management</button>
+                  <button class="btn btn-outline-primary" onclick="showSection('classes')"><i class="fas fa-plus-circle me-1"></i> Manage Classes</button>
+                  <button class="btn btn-outline-primary" onclick="showSection('reports')"><i class="fas fa-download me-1"></i> Generate Reports</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="users-section" class="section" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">User Management</h2>
+          </div>
+          <div class="mb-3">
+            <input type="text" id="filterInput" class="form-control" placeholder="Search users by name, email, username, role, or status...">
+          </div>
+            <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th>Name</th><th>Email</th><th>Username</th><th>Role</th><th>Status</th><th>Approval</th><th>Last Login</th><th>Created</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Teachers Section -->
+        <div id="teachers-section" class="section" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">Pending Teacher Approvals</h2>
+          </div>
+          <div id="pendingTeachersList" class="row"></div>
+        </div>
+
+        <!-- Teacher Assignments Section -->
+        <div id="teacher-assignments-section" class="section" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">
+              <i class="fas fa-user-plus me-2"></i>Teacher-Class Assignments
+            </h2>
+            <button class="btn btn-primary" onclick="showAddAssignmentModal()">
+              <i class="fas fa-plus me-1"></i>Assign Teacher to Class
+            </button>
+          </div>
+
+          <!-- Search and Filter -->
+          <div class="card dashboard-card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search & Filter</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="assignmentSearchInput" placeholder="Search by teacher or class...">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="active">Active Only</option>
+                    <option value="inactive">Inactive Only</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="classFilter">
+                    <option value="all">All Classes</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-outline-primary w-100" onclick="applyAssignmentFilters()">
+                    <i class="fas fa-filter me-1"></i>Filter
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assignments Table -->
+          <div class="card dashboard-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0"><i class="fas fa-list me-2"></i>Current Assignments</h5>
+              <span class="badge bg-primary" id="assignmentsCount">Loading...</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-primary">
+                    <tr>
+                      <th><i class="fas fa-chalkboard-teacher me-1"></i>Teacher</th>
+                      <th><i class="fas fa-school me-1"></i>Class</th>
+                      <th><i class="fas fa-calendar-alt me-1"></i>Semester</th>
+                      <th><i class="fas fa-graduation-cap me-1"></i>Batch</th>
+                      <th><i class="fas fa-map-marker-alt me-1"></i>Section</th>
+                      <th><i class="fas fa-circle me-1"></i>Status</th>
+                      <th><i class="fas fa-calendar-plus me-1"></i>Assigned Date</th>
+                      <th><i class="fas fa-cog me-1"></i>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assignmentsTable">
+                    <tr>
+                      <td colspan="8" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div class="mt-2">Loading assignments...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="students-section" class="section" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary"><i class="fas fa-user-graduate me-2"></i>Students Management</h2>
+          </div>
+
+          <!-- Advanced Filters -->
+          <div class="card dashboard-card mb-4">
+            <div class="card-header">
+              <i class="fas fa-filter me-2"></i>Advanced Filters
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <input type="text" id="studentsFilterInput" class="form-control" placeholder="Search by name, email, username...">
+                </div>
+                <div class="col-md-2">
+                  <label for="classFilter" class="form-label small fw-bold" id="classFilterLabel">Class: All Classes</label>
+                  <select id="classFilter" class="form-select">
+                    <option value="">All Classes</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label for="semesterFilter" class="form-label small fw-bold" id="semesterFilterLabel">Semester: All Semesters</label>
+                  <select id="semesterFilter" class="form-select">
+                    <option value="">All Semesters</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label for="batchFilter" class="form-label small fw-bold" id="batchFilterLabel">Batch: All Batches</label>
+                  <select id="batchFilter" class="form-select">
+                    <option value="">All Batches</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label for="sectionFilter" class="form-label small fw-bold" id="sectionFilterLabel">Section: All Sections</label>
+                  <select id="sectionFilter" class="form-select">
+                    <option value="">All Sections</option>
+                  </select>
+                </div>
+                <div class="col-md-1">
+                  <button id="clearFiltersBtn" class="btn btn-outline-secondary w-100" title="Clear all filters">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Students Table -->
+          <div class="card dashboard-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-users me-2"></i>Students List</span>
+              <small class="text-muted" id="studentsCountText">Loading...</small>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-primary">
+                    <tr>
+                      <th><i class="fas fa-user me-1"></i>Name</th>
+                      <th><i class="fas fa-envelope me-1"></i>Email</th>
+                      <th><i class="fas fa-at me-1"></i>Username</th>
+                      <th><i class="fas fa-circle me-1"></i>Status</th>
+                      <th><i class="fas fa-school me-1"></i>Class</th>
+                      <th><i class="fas fa-calendar-alt me-1"></i>Semester</th>
+                      <th><i class="fas fa-graduation-cap me-1"></i>Batch</th>
+                      <th><i class="fas fa-map-marker-alt me-1"></i>Section</th>
+                      <th><i class="fas fa-clock me-1"></i>Last Login</th>
+                      <th><i class="fas fa-calendar-plus me-1"></i>Created</th>
+                      <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTable">
+                    <tr>
+                      <td colspan="11" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div class="mt-2">Loading students...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exams Section -->
+        <div id="exams-section" class="section" style="display:none;">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">All Exams</h2>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" onclick="window.location.href='admin-settings.html#exams'">
+                <i class="fas fa-plus me-1"></i> Create New Exam
+              </button>
+              <button class="btn btn-success" onclick="createQuizWithExistingQuestions()">
+                <i class="fas fa-question-circle me-1"></i> Quiz with Existing Questions
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th>Exam Name</th>
+                  <th>Created By</th>
+                  <th>Status</th>
+                  <th>Duration</th>
+                  <th>Total Marks</th>
+                  <th>Start Time</th>
+                  <th>End Time</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allExamsTable">
+                <!-- Exam data will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+<!-- Reports Section -->
+<div id="reports-section" class="section" style="display:none;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary">
+      <i class="fas fa-chart-bar me-2"></i>Student Results Reports
+    </h2>
+    <div class="d-flex gap-2">
+      <!-- Search Input -->
+      <div class="input-group">
+        <input type="text" id="reportSearch" class="form-control" placeholder="Search by name, email, exam...">
+        <button class="btn btn-primary" onclick="searchReports()">
+          <i class="fas fa-search me-1"></i> Search
+        </button>
+        <button class="btn btn-outline-secondary" onclick="clearReportSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <button class="btn btn-outline-primary" onclick="loadReports()">
+        <i class="fas fa-sync-alt me-1"></i> Refresh
+      </button>
+      <button class="btn btn-success" onclick="exportReports()">
+        <i class="fas fa-download me-1"></i> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Reports Summary Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card dashboard-card p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-muted">Total Results</h6>
+            <h3 id="resultsCountText">0</h3>
+          </div>
+          <i class="fas fa-chart-line fa-2x text-primary"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-muted">Average Score</h6>
+            <h3 id="averageScoreText">0%</h3>
+          </div>
+          <i class="fas fa-percentage fa-2x text-success"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-muted">Pass Rate</h6>
+            <h3 id="passRateText">0%</h3>
+          </div>
+          <i class="fas fa-trophy fa-2x text-warning"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="text-muted">Total Exams</h6>
+            <h3 id="totalExamsText">0</h3>
+          </div>
+          <i class="fas fa-book fa-2x text-info"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Table -->
+  <div class="card dashboard-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="fas fa-table me-2"></i>Student Results</span>
+      <small class="text-muted" id="resultsCountLabel">Loading...</small>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="reportsDataTable">
+          <thead class="table-primary">
+            <tr>
+              <th><i class="fas fa-user me-1"></i>Student Name</th>
+              <th><i class="fas fa-envelope me-1"></i>Email</th>
+              <th><i class="fas fa-book me-1"></i>Exam Name</th>
+              <th><i class="fas fa-school me-1"></i>Class</th>
+              <th><i class="fas fa-calendar-alt me-1"></i>Semester</th>
+              <th><i class="fas fa-graduation-cap me-1"></i>Batch</th>
+              <th><i class="fas fa-map-marker-alt me-1"></i>Section</th>
+              <th><i class="fas fa-calculator me-1"></i>Score</th>
+              <th><i class="fas fa-clock me-1"></i>Completed At</th>
+              <th><i class="fas fa-cogs me-1"></i>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTable">
+            <tr>
+              <td colspan="10" class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2">Loading student results...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grading Section -->
+<div id="grading-section" class="section" style="display:none;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary">
+      <i class="fas fa-edit me-2"></i>Pending Grading
+    </h2>
+    <div class="d-flex gap-2">
+      <div class="input-group">
+        <input type="text" id="gradingSearch" class="form-control" placeholder="Search exams by name or creator...">
+        <button class="btn btn-outline-secondary" onclick="clearGradingSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <button class="btn btn-outline-primary" onclick="loadAdminPendingGradingExams()">
+        <i class="fas fa-sync-alt me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Pending Exams Table -->
+  <div id="pendingGradingSection">
+    <div class="card dashboard-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-table me-2"></i>Exams Requiring Grading</span>
+        <small class="text-muted" id="pendingGradingCount">Loading...</small>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th><i class="fas fa-book me-1"></i>Exam Name</th>
+                <th><i class="fas fa-users me-1"></i>Students Pending</th>
+                <th><i class="fas fa-user me-1"></i>Created By</th>
+                <th><i class="fas fa-calendar me-1"></i>End Date</th>
+                <th><i class="fas fa-cogs me-1"></i>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pendingGradingTable">
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <div class="mt-2">Loading pending grading exams...</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Grading Section -->
+  <div id="studentsGradingSection" style="display: none;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <button class="btn btn-secondary me-2" onclick="backToPendingGrading()">
+          <i class="fas fa-arrow-left me-1"></i> Back to Pending Exams
+        </button>
+        <h2 class="d-inline fw-bold text-primary" id="currentExamTitle">Students for Grading</h2>
+      </div>
+      <div class="input-group" style="width: 300px;">
+        <input type="text" id="studentsGradingSearch" class="form-control" placeholder="Search students by name, email...">
+        <button class="btn btn-outline-secondary" onclick="clearStudentsGradingSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="card dashboard-card">
+      <div class="card-header">
+        <i class="fas fa-users me-2"></i>Students Needing Grading
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th><i class="fas fa-user me-1"></i>Name</th>
+                <th><i class="fas fa-envelope me-1"></i>Email</th>
+                <th><i class="fas fa-at me-1"></i>Username</th>
+                <th><i class="fas fa-clock me-1"></i>Submitted At</th>
+                <th><i class="fas fa-cogs me-1"></i>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsGradingTable">
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <div class="mt-2">Loading students...</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search Script -->
+<script>
+  // Live Search
+  document.getElementById("reportSearch").addEventListener("keyup", function () {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#reportsTable tr");
+
+    rows.forEach(row => {
+      let text = row.innerText.toLowerCase();
+      if (text.includes(filter)) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    });
+  });
+
+  // Clear Search
+  function clearSearch() {
+    document.getElementById("reportSearch").value = "";
+    let rows = document.querySelectorAll("#reportsTable tr");
+    rows.forEach(row => (row.style.display = ""));
+  }
+</script>
+
+
+  <!-- Add User Modal -->
+  <div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addUserForm">
+            <div class="mb-3"><label class="form-label">Role</label><select class="form-select" id="userRole" required>
+              <option value="">Select Role</option>
+              <option value="Admin">Admin</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Student">Student</option>
+            </select></div>
+            <div class="mb-3"><label class="form-label">First Name</label><input type="text" class="form-control" id="firstName" required></div>
+            <div class="mb-3"><label class="form-label">Last Name</label><input type="text" class="form-control" id="lastName" required></div>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="userEmail" required></div>
+            <div class="mb-3"><label class="form-label">Username</label><input type="text" class="form-control" id="username" required></div>
+            <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="userPassword" required></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="addUser()">Add User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editUserForm">
+            <input type="hidden" id="editUserId">
+            <div class="mb-3"><label class="form-label">Role</label><select class="form-select" id="editUserRole" required>
+              <option value="">Select Role</option>
+              <option value="Admin">Admin</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Student">Student</option>
+            </select></div>
+            <div class="mb-3"><label class="form-label">First Name</label><input type="text" class="form-control" id="editFirstName" required></div>
+            <div class="mb-3"><label class="form-label">Last Name</label><input type="text" class="form-control" id="editLastName" required></div>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="editUserEmail" required></div>
+            <div class="mb-3"><label class="form-label">Username</label><input type="text" class="form-control" id="editUsername" required></div>
+            <div class="mb-3"><label class="form-label">Password (leave blank to keep current)</label><input type="password" class="form-control" id="editUserPassword"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="updateUser()">Update User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Student Result Modal -->
+  <div class="modal fade" id="viewResultModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Student Result Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="resultDetails">
+            <!-- Result details will be loaded here -->
+            <div class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div class="mt-2">Loading result details...</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grading Modal -->
+  <div class="modal fade" id="gradingModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Grade Student Answers</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="gradingModalBody">
+            <!-- Student and exam info will be loaded here -->
+            <div class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div class="mt-2">Loading student answers...</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="submitAdminGrades()">
+            <i class="fas fa-save me-1"></i> Submit Grades
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Logout function
+    function logout() {
+      // clear session/local storage if you use it
+      localStorage.clear();
+      sessionStorage.clear();
+      // redirect to home
+      window.location.href = "/";
+    }
+
+
+    // Dummy Add User Modal call
+    function showAddUserModal() {
+      var modal = new bootstrap.Modal(document.getElementById('addUserModal'));
+      modal.show();
+    }
+
+    // Dummy Add User
+    function addUser() {
+      alert("User Added (demo only). Hook this to backend!");
+      var modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+      modal.hide();
+    }
+  </script>
+
+  <!-- Assignment Modal -->
+  <div class="modal fade" id="assignmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="assignmentModalTitle">Add Teacher Assignment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="assignmentForm">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="teacherSelect" class="form-label">Teacher *</label>
+                  <select class="form-select" id="teacherSelect" required>
+                    <option value="">Select Teacher</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="classSelect" class="form-label">Class *</label>
+                  <select class="form-select" id="classSelect" required>
+                    <option value="">Select Class</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="semesterSelect" class="form-label">Semester</label>
+                  <select class="form-select" id="semesterSelect">
+                    <option value="">Select Semester (Optional)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="batchSelect" class="form-label">Batch</label>
+                  <select class="form-select" id="batchSelect">
+                    <option value="">Select Batch (Optional)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label class="form-label">Sections (Optional)</label>
+                  <div id="sectionCheckboxes" class="border rounded p-2" style="max-height: 120px; overflow-y: auto;">
+                    <small class="text-muted">Select multiple sections if needed</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="isActiveCheck" checked>
+                <label class="form-check-label" for="isActiveCheck">
+                  Active Assignment
+                </label>
+              </div>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              <strong>Note:</strong> Only Teacher and Class are required. Semester, Batch, and Section are optional and can be assigned later.
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveAssignment()">
+            <i class="fas fa-save me-1"></i>Save Assignment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+- [x] Add modal.dispose() in saveExam after modal.hide()
+- [x] Remove showSection('exams') from createExam

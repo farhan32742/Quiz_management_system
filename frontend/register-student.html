@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration - Quiz Master</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #4B0082;
+      --secondary-color: #5a2d91;
+      --accent-color: #16A085;
+      --text-light: #ecf0f1;
+      --text-dark: #2c3e50;
+      --bg-light: #F4F7FC;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    .navbar {
+      background-color: var(--primary-color);
+    }
+
+    .navbar-brand, .navbar-nav .nav-link {
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+      border: none;
+    }
+
+    .card h2 {
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-color);
+    }
+
+    .form-label {
+      font-weight: 500;
+    }
+
+    .alert-danger {
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="fas fa-graduation-cap me-2"></i> Quiz Master
+      </a>
+    </div>
+  </nav>
+
+  <!-- Registration Form -->
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card p-4">
+          <div class="card-body">
+            <h2 class="text-center mb-4">Student Registration</h2>
+            <form id="registerForm">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="firstName" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="firstName" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="lastName" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="lastName" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" required minlength="6">
+              </div>
+
+              <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="confirmPassword" required>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="classId" class="form-label">Class</label>
+                    <select class="form-select" id="classId" required>
+                      <option value="">Loading classes...</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="semesterId" class="form-label">Semester</label>
+                    <select class="form-select" id="semesterId" required>
+                      <option value="">Loading semesters...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="batchId" class="form-label">Batch</label>
+                    <select class="form-select" id="batchId" required>
+                      <option value="">Loading batches...</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="sectionId" class="form-label">Section</label>
+                    <select class="form-select" id="sectionId" required>
+                      <option value="">Loading sections...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="rollNumber" class="form-label">Roll Number</label>
+                <input type="text" class="form-control" id="rollNumber" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="contactNumber" class="form-label">Contact Number</label>
+                <input type="tel" class="form-control" id="contactNumber">
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-user-plus me-2"></i> Register
+              </button>
+            </form>
+
+            <div class="text-center mt-3">
+              <p>Already have an account? <a href="login.html" class="text-primary fw-bold">Login here</a></p>
+            </div>
+
+            <div id="errorMessage" class="alert alert-danger mt-3" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Utility functions
+    function showError(message) {
+      const errorDiv = document.getElementById('errorMessage');
+      if (errorDiv) {
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    function clearError() {
+      const errorDiv = document.getElementById('errorMessage');
+      if (errorDiv) {
+        errorDiv.style.display = 'none';
+      }
+    }
+
+    // Load dropdown data on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDropdownData();
+
+      const registerForm = document.getElementById('registerForm');
+
+      registerForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        clearError();
+
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (password !== confirmPassword) {
+          showError('Passwords do not match');
+          return;
+        }
+
+        const formData = {
+          username: document.getElementById('username').value,
+          email: document.getElementById('email').value,
+          password: password,
+          firstName: document.getElementById('firstName').value,
+          lastName: document.getElementById('lastName').value,
+          classId: parseInt(document.getElementById('classId').value),
+          semesterId: parseInt(document.getElementById('semesterId').value),
+          batchId: parseInt(document.getElementById('batchId').value),
+          sectionId: parseInt(document.getElementById('sectionId').value),
+          rollNumber: document.getElementById('rollNumber').value,
+          contactNumber: document.getElementById('contactNumber').value
+        };
+
+        const submitBtn = registerForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Registering...';
+
+        await registerStudent(formData);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      });
+    });
+
+    // Load all dropdown data with timeout
+    async function loadDropdownData() {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+      try {
+        const [classesRes, semestersRes, batchesRes, sectionsRes] = await Promise.all([
+          fetch(`${API_BASE}/public/classes`, { signal: controller.signal }),
+          fetch(`${API_BASE}/public/semesters`, { signal: controller.signal }),
+          fetch(`${API_BASE}/public/batches`, { signal: controller.signal }),
+          fetch(`${API_BASE}/public/sections`, { signal: controller.signal })
+        ]);
+
+        clearTimeout(timeoutId);
+
+        if (classesRes.ok) {
+          const classesData = await classesRes.json();
+          populateDropdown('classId', classesData.classes, 'id', 'class_name');
+        }
+
+        if (semestersRes.ok) {
+          const semestersData = await semestersRes.json();
+          populateDropdown('semesterId', semestersData.semesters, 'id', 'semester_name');
+        }
+
+        if (batchesRes.ok) {
+          const batchesData = await batchesRes.json();
+          populateDropdown('batchId', batchesData.batches, 'id', 'batch_name');
+        }
+
+        if (sectionsRes.ok) {
+          const sectionsData = await sectionsRes.json();
+          populateDropdown('sectionId', sectionsData.sections, 'id', 'section_name');
+        }
+
+      } catch (error) {
+        clearTimeout(timeoutId);
+        console.error('Error loading dropdown data:', error);
+        // Fallback to default options if API fails or times out
+        setFallbackOptions();
+      }
+    }
+
+    // Populate dropdown with data
+    function populateDropdown(elementId, data, valueField, textField) {
+      const select = document.getElementById(elementId);
+      select.innerHTML = '<option value="">Select ' + elementId.replace('Id', '') + '</option>';
+
+      data.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item[valueField];
+        option.textContent = item[textField];
+        select.appendChild(option);
+      });
+    }
+
+    // Fallback options if API fails
+    function setFallbackOptions() {
+      const classSelect = document.getElementById('classId');
+      classSelect.innerHTML = `
+        <option value="">Select Class</option>
+        <option value="1">Class 10</option>
+        <option value="2">Class 11</option>
+        <option value="3">Class 12</option>
+        <option value="4">Bachelor</option>
+        <option value="5">Master</option>
+      `;
+
+      const semesterSelect = document.getElementById('semesterId');
+      semesterSelect.innerHTML = `
+        <option value="">Select Semester</option>
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+        <option value="3">Semester 3</option>
+        <option value="4">Semester 4</option>
+        <option value="5">Semester 5</option>
+        <option value="6">Semester 6</option>
+      `;
+
+      const batchSelect = document.getElementById('batchId');
+      batchSelect.innerHTML = `
+        <option value="">Select Batch</option>
+        <option value="1">2023-2024</option>
+        <option value="2">2024-2025</option>
+        <option value="3">2025-2026</option>
+      `;
+
+      const sectionSelect = document.getElementById('sectionId');
+      sectionSelect.innerHTML = `
+        <option value="">Select Section</option>
+        <option value="1">Section A</option>
+        <option value="2">Section B</option>
+        <option value="3">Section C</option>
+        <option value="4">Section D</option>
+      `;
+    }
+  </script>
+</body>
+</html>

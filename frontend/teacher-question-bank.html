@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Question Bank - Quiz Master</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #4B0082;
+      --secondary-color: #5a2d91;
+      --accent-color: #16A085;
+      --text-light: #ecf0f1;
+      --text-dark: #2c3e50;
+      --bg-light: #F4F7FC;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: var(--primary-color);
+    }
+
+    .navbar-brand, .navbar-nav .nav-link, .navbar-text {
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    .sidebar {
+      min-height: 100vh;
+      background-color: var(--secondary-color);
+      color: var(--text-light);
+      padding-top: 1rem;
+    }
+
+    .sidebar .nav-link {
+      color: var(--text-light);
+      font-weight: 500;
+      border-radius: 8px;
+      margin: 4px 0;
+    }
+
+    .sidebar .nav-link.active, 
+    .sidebar .nav-link:hover {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+
+    .dashboard-card {
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+    }
+
+    .modal-header {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    /* Question Bank Specific Styles */
+    .question-card {
+      border-left: 4px solid var(--primary-color);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .question-card:hover {
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .question-type-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .filter-btn {
+      border-radius: 20px;
+      margin: 0.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      color: white;
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Toast notification styles */
+    .alert-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1050;
+      min-width: 300px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">
+        <i class="fas fa-graduation-cap me-2"></i> Quiz Master
+      </a>
+      <div class="ms-auto d-flex align-items-center">
+        <span class="navbar-text me-3">Welcome, <strong id="userName"></strong></span>
+        <span class="badge bg-primary fs-6" id="userRoleBadge"><i class="fas fa-chalkboard-teacher me-1"></i> Teacher</span>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">
+          <i class="fas fa-sign-out-alt me-1"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 sidebar d-md-block">
+        <ul class="nav flex-column">
+          <li class="nav-item"><a class="nav-link" href="teacher-dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="teacher-dashboard.html#my-exams"><i class="fas fa-book me-2"></i> My Exams</a></li>
+          <li class="nav-item"><a class="nav-link active" href="teacher-question-bank.html"><i class="fas fa-database me-2"></i> Question Bank</a></li>
+          <li class="nav-item"><a class="nav-link" href="teacher-dashboard.html#grading"><i class="fas fa-marker me-2"></i> Grading</a></li>
+          <li class="nav-item"><a class="nav-link" href="teacher-dashboard.html#results"><i class="fas fa-chart-bar me-2"></i> Results</a></li>
+          <li class="nav-item"><a class="nav-link" href="teacher-dashboard.html#students"><i class="fas fa-users me-2"></i> Students</a></li>
+        </ul>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="fw-bold text-primary">Teacher Question Bank</h2>
+          <div class="d-flex gap-2 align-items-center">
+            <button class="btn btn-primary" id="proceedToConfigBtn"><i class="fas fa-arrow-right me-1"></i> Proceed to Quiz Configuration</button>
+          </div>
+        </div>
+
+        <div class="card dashboard-card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-database me-2"></i>Question Management</h5>
+          </div>
+          <div class="card-body">
+            <!-- Filter Buttons -->
+            <div class="mb-4">
+              <h6 class="mb-3">Filter by Question Type:</h6>
+              <div class="d-flex flex-wrap">
+                <button class="btn btn-outline-primary filter-btn active" data-type="all" onclick="filterQuestions('all')">
+                  <i class="fas fa-list me-1"></i>All Questions
+                </button>
+                <button class="btn btn-outline-primary filter-btn" data-type="MCQ" onclick="filterQuestions('MCQ')">
+                  <i class="fas fa-list-ul me-1"></i>MCQ
+                </button>
+                <button class="btn btn-outline-primary filter-btn" data-type="FILL_BLANKS" onclick="filterQuestions('FILL_BLANKS')">
+                  <i class="fas fa-edit me-1"></i>Fill in Blanks
+                </button>
+                <button class="btn btn-outline-primary filter-btn" data-type="TRUE_FALSE" onclick="filterQuestions('TRUE_FALSE')">
+                  <i class="fas fa-check-circle me-1"></i>True/False
+                </button>
+                <button class="btn btn-outline-primary filter-btn" data-type="SHORT_ANSWER" onclick="filterQuestions('SHORT_ANSWER')">
+                  <i class="fas fa-file-alt me-1"></i>Short Answer
+                </button>
+              </div>
+            </div>
+
+            <!-- Search and Stats -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-search"></i></span>
+                  <input type="text" class="form-control" id="searchInput" placeholder="Search questions..." onkeyup="searchQuestions()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex justify-content-end">
+                  <span class="badge bg-info me-2" id="totalQuestions">Total: 0</span>
+                  <span class="badge bg-success" id="filteredQuestions">Showing: 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questionsContainer">
+              <div class="text-center py-5">
+                <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                <p class="text-muted">Loading questions...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Question Details Modal -->
+  <div class="modal fade" id="questionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Question Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="questionModalBody">
+          <!-- Question details will be loaded here -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/teacher-question-bank.js"></script>
+</body>
+</html>
